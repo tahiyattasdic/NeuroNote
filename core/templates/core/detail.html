@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ document.title }}</title>
+    <style>
+        /* --- General Page Setup --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #b71c1c; /* Dark Red Background */
+            margin: 0;
+            padding: 2em;
+            color: #333;
+        }
+
+        /* --- Main Content Container --- */
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto; /* Center the content */
+        }
+
+        /* --- Header & Back Link --- */
+        .header {
+            text-align: center;
+            margin-bottom: 2em;
+            position: relative;
+        }
+
+        .back-link {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            color: white;
+            text-decoration: none;
+            font-size: 1em;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 3em;
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-top: 0.5em;
+            margin-bottom: 1em;
+            color: #d32f2f; /* Darker red for headings inside cards */
+        }
+        
+        .sub-heading { /* For the document title below the main heading */
+            color: #feebee;
+            font-size: 1.2em;
+            margin-top: 0.5em;
+        }
+
+        /* --- Reusable Card Style --- */
+        .card {
+            background-color: #feebee; /* Light Pink Background */
+            padding: 1.5em 2em;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2em;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75em;
+            border-bottom: 1px solid #f8baba;
+            padding-bottom: 0.75em;
+            margin-bottom: 1em;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+        
+        .icon {
+            font-size: 1.5em;
+        }
+
+        /* --- Action Buttons --- */
+        .action-button {
+            display: block;
+            width: 100%;
+            background: linear-gradient(to right, #ffcdd2, #ef9a9a);
+            color: #c62828;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            margin-bottom: 1em;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* --- Q&A Section Specifics --- */
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #f8baba;
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin-bottom: 1em;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        .ask-button { /* Smaller version of the action button */
+            width: auto;
+            display: inline-block;
+            padding: 10px 30px;
+        }
+
+        /* --- Result Display Styles --- */
+        .summary-text, .answer-text {
+            line-height: 1.6;
+        }
+        .flashcard {
+            border: 1px solid #f8baba;
+            background-color: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="header">
+            <a href="{% url 'upload_document' %}" class="back-link">&larr; Back to Uploads</a>
+            <h1>{{ document.title }}</h1>
+        </div>
+
+        {% if summary %}
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📖</span>
+                <h2>Summary</h2>
+            </div>
+            <p class="summary-text">{{ summary }}</p>
+        </div>
+        {% endif %}
+
+        {% if flashcards %}
+        <div class="card">
+             <div class="card-header">
+                <span class="icon">✨</span>
+                <h2>Flashcards</h2>
+            </div>
+            {% for card in flashcards %}
+                <div class="flashcard">
+                    <strong>Front:</strong> {{ card.front }}<br>
+                    <strong>Back:</strong> {{ card.back }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% if answer %}
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">💬</span>
+                <h2>Answer</h2>
+            </div>
+            <p class="answer-text">{{ answer }}</p>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">✨</span>
+                <h2>Actions</h2>
+            </div>
+            <form method="post" style="margin-bottom: 0;">
+                {% csrf_token %}
+                <button type="submit" name="action" value="summarize" class="action-button">Generate Summary</button>
+                <button type="submit" name="action" value="flashcards" class="action-button">Generate Flashcards</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">💬</span>
+                <h2>Ask a Question</h2>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <textarea name="question" rows="5" required placeholder="Type your question here...">{{ last_question }}</textarea><br>
+                <button type="submit" name="action" value="ask_question" class="action-button ask-button">Ask</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Study Helper</title>
+    <style>
+        /* Basic page setup and background */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #b71c1c; /* Dark Red Background */
+            margin: 0;
+            padding: 2em;
+        }
+
+        /* "Upload Your Notes" Heading */
+        h1 {
+            color: white;
+            text-align: center;
+            font-size: 3em;
+            font-weight: 600;
+            margin-bottom: 1em;
+        }
+
+        /* The light pink container for the form */
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto; /* This centers the container */
+            background-color: #feebee; /* Light Pink Background */
+            padding: 2em 3em;
+            border-radius: 20px; /* Rounded corners */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); /* Drop shadow */
+        }
+
+        /* Style the form labels */
+        label {
+            display: block; /* Makes the label take up its own line */
+            color: #7f2020; /* Muted red text color */
+            margin-bottom: 0.5em;
+            font-weight: 500;
+        }
+
+        /* Style the text input field */
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #f8baba;
+            border-radius: 8px;
+            box-sizing: border-box; /* Important for padding and width */
+            margin-bottom: 1.5em;
+            font-size: 1em;
+        }
+
+        /* Style the file input field */
+        input[type="file"] {
+            color: #616161;
+            margin-bottom: 2em;
+        }
+
+        /* Style the "Upload & Analyze" button */
+        button[type="submit"] {
+            background: linear-gradient(to right, #d32f2f, #c62828);
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s ease-in-out;
+        }
+        
+        button[type="submit"]:hover {
+            background: linear-gradient(to right, #c62828, #b71c1c);
+        }
+
+        /* Styling for the "Recent Documents" section below the form */
+        .recent-docs-container {
+            max-width: 600px;
+            margin: 2em auto; /* Centers the container */
+            color: #fce4ec; /* Light text to be readable on the dark background */
+        }
+        
+        .recent-docs-container h2 {
+            text-align: center;
+        }
+
+        .doc-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .doc-list li {
+            background-color: rgba(0,0,0,0.1);
+            padding: 1em;
+            border-radius: 8px;
+            margin-bottom: 0.5em;
+        }
+
+        .doc-list a {
+            color: #ffffff; /* White links */
+            font-weight: bold;
+            text-decoration: none;
+        }
+        
+        .doc-list a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Upload Your Notes</h1>
+
+    <div class="form-container">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" required>
+            
+            <label for="document">PDF File:</label>
+            <input type="file" id="document" name="document" accept=".pdf" required>
+            
+            <button type="submit">Upload & Analyze</button>
+        </form>
+    </div>
+
+    <div class="recent-docs-container">
+        <h2>Recent Documents</h2>
+        <ul class="doc-list">
+            {% for doc in documents %}
+                <li><a href="{% url 'document_detail' doc.pk %}">{{ doc.title }}</a> - Uploaded on {{ doc.uploaded_at|date:"M d, Y" }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>
